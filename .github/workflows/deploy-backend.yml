@@ -50,14 +50,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Normalize image owner to lowercase
+        id: repo
+        env:
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: echo "owner=${REPO_OWNER,,}" >> "$GITHUB_OUTPUT"
+
       - name: Build Python backend image
         uses: docker/build-push-action@v6
         with:
           context: ./backend
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: |
-            ghcr.io/${{ github.repository_owner }}/sentinelsite-backend:latest
-            ghcr.io/${{ github.repository_owner }}/sentinelsite-backend:${{ github.sha }}
+            ghcr.io/${{ steps.repo.outputs.owner }}/sentinelsite-backend:latest
+            ghcr.io/${{ steps.repo.outputs.owner }}/sentinelsite-backend:${{ github.sha }}
 
   migrate-db:
     runs-on: ubuntu-latest
