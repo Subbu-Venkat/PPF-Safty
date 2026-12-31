@@ -63,14 +63,15 @@ jobs:
     runs-on: ubuntu-latest
     needs: python-check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    env:
+      PGHOST: ${{ secrets.POSTGRES_HOST }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Apply PostgreSQL + pgvector schema
-        if: secrets.POSTGRES_HOST != ''
+        if: env.PGHOST != ''
         env:
-          PGHOST: ${{ secrets.POSTGRES_HOST }}
           PGPORT: ${{ secrets.POSTGRES_PORT }}
           PGDATABASE: ${{ secrets.POSTGRES_DB }}
           PGUSER: ${{ secrets.POSTGRES_USER }}
